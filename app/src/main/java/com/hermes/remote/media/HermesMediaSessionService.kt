@@ -15,16 +15,14 @@ import com.google.common.collect.ImmutableList
 class HermesMediaSessionService : androidx.media3.session.MediaSessionService() {
     
     private var mediaSession: MediaSession? = null
-    private val player: ExoPlayer by lazy {
-        ExoPlayer.Builder(this).build().apply {
-            playbackState = Player.STATE_IDLE
-        }
-    }
+    private var player: ExoPlayer? = null
     
     override fun onCreate() {
         super.onCreate()
         
-        mediaSession = MediaSession.Builder(this, player)
+        player = ExoPlayer.Builder(this).build()
+        
+        mediaSession = MediaSession.Builder(this, player!!)
             .setSessionActivity(
                 PendingIntent.getActivity(
                     this, 0,
@@ -35,10 +33,8 @@ class HermesMediaSessionService : androidx.media3.session.MediaSessionService() 
             .setId("HermesRemoteSession")
             .build()
         
-        mediaSession?.let { session ->
-            session.setPlaybackState(Player.STATE_IDLE)
-            session.setPlayer(player)
-        }
+        // Set player to IDLE state so it's visible to the system
+        player?.playbackState = Player.STATE_IDLE
     }
     
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
@@ -53,7 +49,8 @@ class HermesMediaSessionService : androidx.media3.session.MediaSessionService() 
         mediaSession?.player?.release()
         mediaSession?.release()
         mediaSession = null
-        player.release()
+        player?.release()
+        player = null
         super.onDestroy()
     }
 }
