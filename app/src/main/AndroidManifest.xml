@@ -47,16 +47,24 @@
 
         <service
             android:name=".media.HermesMediaSessionService"
-            android:exported="true">
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowseService" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+            <meta-data
+                android:name="android.media.session"
+                android:resource="@xml/media_session_service" />
         </service>
 
         <receiver
             android:name=".media.MediaButtonReceiver"
-            android:exported="true">
-            <intent-filter>
+            android:exported="true"
+            android:priority="2147483647">
+            <intent-filter android:priority="2147483647">
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </receiver>

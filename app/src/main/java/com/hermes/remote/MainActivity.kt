@@ -36,6 +36,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         
+        // Start the MediaSessionService to make it visible to the watch
+        startService(Intent(this, com.hermes.remote.media.HermesMediaSessionService::class.java))
+        
         checkPermissions()
         setupUI()
     }
