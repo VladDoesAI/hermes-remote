@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.view.KeyEvent
+import com.hermes.remote.ForegroundServiceLauncher
 import com.hermes.remote.audio.RecordingService
 
 class MediaButtonReceiver : BroadcastReceiver() {
@@ -17,27 +18,23 @@ class MediaButtonReceiver : BroadcastReceiver() {
                 KeyEvent.KEYCODE_HEADSETHOOK,
                 KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
                     if (keyEvent.action == KeyEvent.ACTION_DOWN) {
-                        handleMediaButton(context, "PLAY_PAUSE")
+                        handleMediaButton(context, ForegroundServiceLauncher.ACTION_START)
                     }
                 }
                 KeyEvent.KEYCODE_MEDIA_PLAY -> {
                     if (keyEvent.action == KeyEvent.ACTION_DOWN) {
-                        handleMediaButton(context, "PLAY")
+                        handleMediaButton(context, ForegroundServiceLauncher.ACTION_START)
                     }
                 }
-                KeyEvent.KEYCODE_MEDIA_PAUSE -> {
-                    if (keyEvent.action == KeyEvent.ACTION_DOWN) {
-                        handleMediaButton(context, "PAUSE")
-                    }
-                }
+                KeyEvent.KEYCODE_MEDIA_PAUSE,
                 KeyEvent.KEYCODE_MEDIA_STOP -> {
                     if (keyEvent.action == KeyEvent.ACTION_DOWN) {
-                        handleMediaButton(context, "STOP")
+                        handleMediaButton(context, ForegroundServiceLauncher.ACTION_STOP)
                     }
                 }
                 KeyEvent.KEYCODE_MEDIA_RECORD -> {
                     if (keyEvent.action == KeyEvent.ACTION_DOWN) {
-                        handleMediaButton(context, "RECORD")
+                        handleMediaButton(context, ForegroundServiceLauncher.ACTION_START)
                     }
                 }
             }
@@ -48,26 +45,12 @@ class MediaButtonReceiver : BroadcastReceiver() {
     }
     
     private fun handleMediaButton(context: Context, action: String) {
-        val intent = when (action) {
-            "RECORD", "PLAY" -> {
-                Intent(context, com.hermes.remote.audio.RecordingService::class.java).apply {
-                    this.action = com.hermes.remote.audio.RecordingService.ACTION_START
-                }
-            }
-            "PAUSE", "STOP" -> {
-                Intent(context, com.hermes.remote.audio.RecordingService::class.java).apply {
-                    this.action = com.hermes.remote.audio.RecordingService.ACTION_STOP
-                }
-            }
-            else -> null
+        // Launch ForegroundServiceLauncher which will handle permission requests
+        // and start the RecordingService
+        val launchIntent = Intent(context, ForegroundServiceLauncher::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            putExtra(ForegroundServiceLauncher.EXTRA_ACTION, action)
         }
-        
-        intent?.let {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                context.startForegroundService(it)
-            } else {
-                context.startService(it)
-            }
-        }
+        context.startActivity(launchIntent)
     }
 }
