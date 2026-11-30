@@ -25,10 +25,9 @@ jobs:
     - name: Set up Android SDK
       uses: android-actions/setup-android@v3
       with:
-        sdk-version: 34
-        ndk-version: 26.2.11394342
-        cmake-version: 3.22.1
-        accept-licenses: true
+        cmdline-tools-version: 16.0
+        accept-android-sdk-licenses: true
+        packages: platform-tools,platforms;android-37,build-tools;34.0.0
 
     - name: Build debug APK
       run: |
