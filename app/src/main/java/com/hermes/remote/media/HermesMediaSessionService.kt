@@ -34,7 +34,7 @@ class HermesMediaSessionService : androidx.media3.session.MediaSessionService() 
             .build()
         
         // Set player to IDLE state so it's visible to the system
-        player?.playbackState = Player.STATE_IDLE
+        player?.playWhenReady = false
     }
     
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
