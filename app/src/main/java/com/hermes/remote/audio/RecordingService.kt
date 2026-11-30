@@ -29,7 +29,7 @@ class RecordingService : Service() {
         private const val SAMPLE_RATE = 44100
         private const val CHANNEL_CONFIG = AudioFormat.CHANNEL_IN_MONO
         private const val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
-        private const val BUFFER_SIZE = AudioRecord.getMinBufferSize(
+        private val BUFFER_SIZE = AudioRecord.getMinBufferSize(
             SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT
         )
         
@@ -230,12 +230,8 @@ class RecordingService : Service() {
             .setContentIntent(pendingIntent)
             .build()
         
-        val nm = getSystemService(NOTIFICATION_SERVICE)
-        nm?.let { notificationManager ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                notificationManager.startForeground(1, notification)
-            }
-        }
+        val nm = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+        nm.notify(1, notification)
     }
 
     private fun showCompletionNotification(file: File) {
@@ -256,10 +252,8 @@ class RecordingService : Service() {
             .setContentIntent(pendingIntent)
             .build()
         
-        val nm = getSystemService(NOTIFICATION_SERVICE)
-        nm?.let { notificationManager ->
-            notificationManager.notify(2, notification)
-        }
+        val nm = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+        nm.notify(2, notification)
     }
 
     private fun writeWavHeader(out: FileOutputStream, dataSize: Long) {

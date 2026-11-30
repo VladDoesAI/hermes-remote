@@ -50,13 +50,13 @@ class MediaButtonReceiver : BroadcastReceiver() {
     private fun handleMediaButton(context: Context, action: String) {
         val intent = when (action) {
             "RECORD", "PLAY" -> {
-                Intent(context, RecordingService::class.java).apply {
-                    this.action = RecordingService.ACTION_START
+                Intent(context, com.hermes.remote.audio.RecordingService::class.java).apply {
+                    this.action = com.hermes.remote.audio.RecordingService.ACTION_START
                 }
             }
             "PAUSE", "STOP" -> {
-                Intent(context, RecordingService::class.java).apply {
-                    this.action = RecordingService.ACTION_STOP
+                Intent(context, com.hermes.remote.audio.RecordingService::class.java).apply {
+                    this.action = com.hermes.remote.audio.RecordingService.ACTION_STOP
                 }
             }
             else -> null

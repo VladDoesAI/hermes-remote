@@ -4,16 +4,14 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.widget.Button
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.hermes.remote.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
     
-    private lateinit var binding: ActivityMainBinding
-    
+        
     private val requestRecordAudio = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -34,8 +32,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentView(R.layout.activity_main)
         
         checkPermissions()
         setupUI()
@@ -70,18 +67,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupUI() {
-        binding.btnStartRecording.setOnClickListener {
+        findViewById<Button>(R.id.btnStartRecording).setOnClickListener {
             startRecordingService()
         }
         
-        binding.btnStopRecording.setOnClickListener {
+        findViewById<Button>(R.id.btnStopRecording).setOnClickListener {
             stopRecordingService()
         }
     }
 
     private fun startRecordingService() {
         val intent = Intent(this, com.hermes.remote.audio.RecordingService::class.java).apply {
-            action = RecordingService.ACTION_START
+            action = com.hermes.remote.audio.RecordingService.ACTION_START
         }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             startForegroundService(intent)
@@ -93,7 +90,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun stopRecordingService() {
         val intent = Intent(this, com.hermes.remote.audio.RecordingService::class.java).apply {
-            action = RecordingService.ACTION_STOP
+            action = com.hermes.remote.audio.RecordingService.ACTION_STOP
         }
         startService(intent)
     }
