@@ -75,10 +75,6 @@ class HermesMediaSessionService : MediaSessionService() {
         return mediaSession
     }
     
-    override fun onBind(intent: Intent): IBinder? {
-        return super.onBind(intent)
-    }
-    
     override fun onDestroy() {
         mediaSession?.player?.release()
         mediaSession?.release()
