@@ -26,9 +26,16 @@ jobs:
         cmdline-tools-version: 10406996
         api-level: 34
         build-tools-version: 34.0.0
+        ndk-version: ""
+        cmake-version: ""
+        targets: "android-34"
+
+    - name: Generate Gradle wrapper
+      run: gradle wrapper --gradle-version 8.4 --no-daemon
 
     - name: Build debug APK
       run: |
+        chmod +x gradlew
         ./gradlew assembleDebug --no-daemon --stacktrace
 
     - name: Upload APK artifact
