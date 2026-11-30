@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hermes Remote</string>
+    
+    <!-- Notification channels -->
+    <string name="channel_recording_name">Recording</string>
+    <string name="channel_recording_description">Active voice recording</string>
+    <string name="channel_tasks_name">Tasks</string>
+    <string name="channel_tasks_description">Hermes task notifications</string>
+    <string name="channel_errors_name">Errors</string>
+    <string name="channel_errors_description">Error notifications</string>
+    
+    <!-- Recording -->
+    <string name="notification_recording_title">Recording</string>
+    <string name="notification_recording_text">Speak your command...</string>
+    <string name="notification_processing_text">Processing...</string>
+    <string name="notification_completed_title">Command Received</string>
+    <string name="notification_completed_text">Processing your voice command...</string>
+    
+    <!-- Actions -->
+    <string name="action_stop">Stop</string>
+    <string name="action_cancel">Cancel</string>
+    
+    <!-- Status -->
+    <string name="status_ready">Ready</string>
+    <string name="status_recording">Recording...</string>
+    <string name="status_processing">Processing...</string>
+    <string name="status_error">Error</string>
+</resources>
