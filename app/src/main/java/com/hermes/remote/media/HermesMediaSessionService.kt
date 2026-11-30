@@ -1,48 +1,82 @@
 package com.hermes.remote.media
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Bundle
-import androidx.media3.common.MediaItem
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.Player
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
-import androidx.media3.session.SessionCommand
-import com.google.common.collect.ImmutableList
+import androidx.media3.session.MediaSessionService
+import com.hermes.remote.MainActivity
+import com.hermes.remote.R
 
-class HermesMediaSessionService : androidx.media3.session.MediaSessionService() {
+class HermesMediaSessionService : MediaSessionService() {
     
     private var mediaSession: MediaSession? = null
     private var player: ExoPlayer? = null
+    private var notificationManager: NotificationManager? = null
     
     override fun onCreate() {
         super.onCreate()
         
+        // Create notification channel
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                "media_session",
+                "Media Session",
+                NotificationManager.IMPORTANCE_LOW
+            )
+            notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager?.createNotificationChannel(channel)
+        }
+        
         player = ExoPlayer.Builder(this).build()
+        player?.playWhenReady = false
         
         mediaSession = MediaSession.Builder(this, player!!)
             .setSessionActivity(
                 PendingIntent.getActivity(
                     this, 0,
-                    Intent(this, com.hermes.remote.MainActivity::class.java),
+                    Intent(this, MainActivity::class.java),
                     PendingIntent.FLAG_IMMUTABLE
                 )
             )
             .setId("HermesRemoteSession")
             .build()
         
-        // Set player to IDLE state so it's visible to the system
-        player?.playWhenReady = false
+        // Start as foreground service
+        startForeground(1, createNotification())
+    }
+    
+    private fun createNotification(): Notification {
+        val intent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            this, 0, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        
+        return NotificationCompat.Builder(this, "media_session")
+            .setContentTitle("Hermes Remote")
+            .setContentText("Ready for voice commands")
+            .setSmallIcon(R.drawable.ic_mic)
+            .setContentIntent(pendingIntent)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .build()
     }
     
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
         return mediaSession
     }
     
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        return START_STICKY
+    override fun onBind(intent: Intent): IBinder? {
+        return super.onBind(intent)
     }
     
     override fun onDestroy() {
