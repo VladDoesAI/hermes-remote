@@ -37,7 +37,7 @@ class HermesMediaSessionService : MediaSessionService() {
         
         player = ExoPlayer.Builder(this).build()
         
-        // Create MediaSession with callback for media button events
+        // Create MediaSession
         mediaSession = MediaSession.Builder(this, player!!)
             .setSessionActivity(
                 PendingIntent.getActivity(
@@ -53,28 +53,12 @@ class HermesMediaSessionService : MediaSessionService() {
         startForeground(1, createNotification())
     }
     
-    override fun onMediaButtonEvent(mediaButtonEvent: Intent): Boolean {
-        val keyEvent = mediaButtonEvent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
-        keyEvent?.let { event ->
-            when (event.keyCode) {
-                KeyEvent.KEYCODE_MEDIA_PLAY,
-                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
-                KeyEvent.KEYCODE_HEADSETHOOK -> {
-                    if (event.action == KeyEvent.ACTION_DOWN) {
-                        startRecording(RecordingService.ACTION_START)
-                        return true
-                    }
-                }
-                KeyEvent.KEYCODE_MEDIA_PAUSE,
-                KeyEvent.KEYCODE_MEDIA_STOP -> {
-                    if (event.action == KeyEvent.ACTION_DOWN) {
-                        startRecording(RecordingService.ACTION_STOP)
-                        return true
-                    }
-                }
-            }
-        }
-        return super.onMediaButtonEvent(mediaButtonEvent)
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // Keep service running when app is swiped away
+        val restartServiceIntent = Intent(applicationContext, this::class.java)
+        restartServiceIntent.setPackage(packageName)
+        startService(restartServiceIntent)
+        super.onTaskRemoved(rootIntent)
     }
     
     private fun startRecording(action: String) {
