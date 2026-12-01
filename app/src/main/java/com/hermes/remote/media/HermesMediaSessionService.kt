@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import androidx.media3.session.SessionCommand
 import com.hermes.remote.MainActivity
 import com.hermes.remote.R
 import com.hermes.remote.audio.RecordingService
@@ -47,16 +48,19 @@ class HermesMediaSessionService : MediaSessionService() {
             )
             .setId("HermesRemoteSession")
             .setCallback(object : MediaSession.Callback {
-                override fun onPlay() {
-                    startRecording(RecordingService.ACTION_START)
-                }
-                
-                override fun onPause() {
-                    startRecording(RecordingService.ACTION_STOP)
-                }
-                
-                override fun onStop() {
-                    startRecording(RecordingService.ACTION_STOP)
+                override fun onCommand(session: MediaSession, command: SessionCommand): Boolean {
+                    return when (command.code) {
+                        SessionCommand.CODE_PLAY -> {
+                            startRecording(RecordingService.ACTION_START)
+                            true
+                        }
+                        SessionCommand.CODE_PAUSE,
+                        SessionCommand.CODE_STOP -> {
+                            startRecording(RecordingService.ACTION_STOP)
+                            true
+                        }
+                        else -> super.onCommand(session, command)
+                    }
                 }
             })
             .build()
