@@ -7,19 +7,18 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.hermes.remote.MainActivity
 import com.hermes.remote.R
+import com.hermes.remote.audio.RecordingService
 
 class HermesMediaSessionService : MediaSessionService() {
     
     private var mediaSession: MediaSession? = null
     private var player: ExoPlayer? = null
-    private var notificationManager: NotificationManager? = null
     
     override fun onCreate() {
         super.onCreate()
@@ -31,13 +30,13 @@ class HermesMediaSessionService : MediaSessionService() {
                 "Media Session",
                 NotificationManager.IMPORTANCE_LOW
             )
-            notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager?.createNotificationChannel(channel)
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.createNotificationChannel(channel)
         }
         
         player = ExoPlayer.Builder(this).build()
-        player?.playWhenReady = false
         
+        // Create MediaSession with callback for media button events
         mediaSession = MediaSession.Builder(this, player!!)
             .setSessionActivity(
                 PendingIntent.getActivity(
@@ -47,10 +46,34 @@ class HermesMediaSessionService : MediaSessionService() {
                 )
             )
             .setId("HermesRemoteSession")
+            .setCallback(object : MediaSession.Callback {
+                override fun onPlay() {
+                    startRecording(RecordingService.ACTION_START)
+                }
+                
+                override fun onPause() {
+                    startRecording(RecordingService.ACTION_STOP)
+                }
+                
+                override fun onStop() {
+                    startRecording(RecordingService.ACTION_STOP)
+                }
+            })
             .build()
         
         // Start as foreground service
         startForeground(1, createNotification())
+    }
+    
+    private fun startRecording(action: String) {
+        val intent = Intent(this, RecordingService::class.java).apply {
+            this.action = action
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent)
+        } else {
+            startService(intent)
+        }
     }
     
     private fun createNotification(): Notification {

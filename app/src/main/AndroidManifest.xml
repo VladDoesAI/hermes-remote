@@ -57,9 +57,6 @@
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowseService" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.MEDIA_BUTTON" />
-            </intent-filter>
             <meta-data
                 android:name="android.media.session"
                 android:resource="@xml/media_session_service" />
@@ -69,15 +66,6 @@
             android:name=".audio.RecordingService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
-
-        <receiver
-            android:name=".media.MediaButtonReceiver"
-            android:exported="true"
-            android:priority="2147483647">
-            <intent-filter android:priority="2147483647">
-                <action android:name="android.intent.action.MEDIA_BUTTON" />
-            </intent-filter>
-        </receiver>
 
     </application>
 
