@@ -7,11 +7,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
-import androidx.media3.session.SessionCommand
 import com.hermes.remote.MainActivity
 import com.hermes.remote.R
 import com.hermes.remote.audio.RecordingService
@@ -47,26 +47,34 @@ class HermesMediaSessionService : MediaSessionService() {
                 )
             )
             .setId("HermesRemoteSession")
-            .setCallback(object : MediaSession.Callback {
-                override fun onCommand(session: MediaSession, command: SessionCommand): Boolean {
-                    return when (command.code) {
-                        SessionCommand.CODE_PLAY -> {
-                            startRecording(RecordingService.ACTION_START)
-                            true
-                        }
-                        SessionCommand.CODE_PAUSE,
-                        SessionCommand.CODE_STOP -> {
-                            startRecording(RecordingService.ACTION_STOP)
-                            true
-                        }
-                        else -> super.onCommand(session, command)
-                    }
-                }
-            })
             .build()
         
         // Start as foreground service
         startForeground(1, createNotification())
+    }
+    
+    override fun onMediaButtonEvent(mediaButtonEvent: Intent): Boolean {
+        val keyEvent = mediaButtonEvent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
+        keyEvent?.let { event ->
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_MEDIA_PLAY,
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+                KeyEvent.KEYCODE_HEADSETHOOK -> {
+                    if (event.action == KeyEvent.ACTION_DOWN) {
+                        startRecording(RecordingService.ACTION_START)
+                        return true
+                    }
+                }
+                KeyEvent.KEYCODE_MEDIA_PAUSE,
+                KeyEvent.KEYCODE_MEDIA_STOP -> {
+                    if (event.action == KeyEvent.ACTION_DOWN) {
+                        startRecording(RecordingService.ACTION_STOP)
+                        return true
+                    }
+                }
+            }
+        }
+        return super.onMediaButtonEvent(mediaButtonEvent)
     }
     
     private fun startRecording(action: String) {
